@@ -1,6 +1,7 @@
 import joblib
 import numpy as np
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, Response
+from prometheus_client import Counter, generate_latest, CONTENT_TYPE_LATEST
 
 # 1. Cargar el modelo UNA vez, al arrancar
 try:
@@ -12,19 +13,33 @@ except FileNotFoundError:
 # 2. Crear la aplicación web
 app = Flask(__name__)
 
-# 3. Ruta /predict: solo acepta POST
+# 3. Métrica: contador de predicciones por especie
+PREDICTION_COUNTER = Counter(
+    "iris_prediction_count",
+    "Número de predicciones por especie",
+    ["species"],
+)
+SPECIES = {0: "setosa", 1: "versicolor", 2: "virginica"}
+
+# 4. Ruta /predict: solo acepta POST
 @app.route("/predict", methods=["POST"])
 def predict():
     if model is None:
         return jsonify({"error": "Modelo no cargado"}), 500
     try:
-        data = request.get_json(force=True)                      # lee el JSON recibido
-        features = np.array(data["features"]).reshape(1, -1)     # [5.1,3.5,1.4,0.2] -> matriz 1x4
-        prediction = model.predict(features)                     # 0, 1 o 2
-        return jsonify({"prediction": int(prediction[0])})
+        data = request.get_json(force=True)
+        features = np.array(data["features"]).reshape(1, -1)
+        prediction = int(model.predict(features)[0])
+        PREDICTION_COUNTER.labels(species=SPECIES[prediction]).inc()
+        return jsonify({"prediction": prediction})
     except Exception as e:
         return jsonify({"error": str(e)}), 400
 
-# 4. Arrancar el servidor
+# 5. Ruta /metrics: Prometheus viene aquí a leer los contadores
+@app.route("/metrics")
+def metrics():
+    return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
+
+# 6. Arrancar el servidor
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
