@@ -18,4 +18,5 @@ spec:
       - name: mlops-api
         image: gcr.io/project-e264cd75-688c-46d1-ab0/mlops-api:latest
         ports:
-        - containerPort: 5000
+        - name: metrics
+          containerPort: 5000

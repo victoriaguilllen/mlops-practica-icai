@@ -118,6 +118,7 @@ jobs:
         run: |
           kubectl apply -f api-deployment.yaml
           kubectl apply -f api-service.yaml
+          kubectl apply -f pod-monitoring.yaml
           kubectl apply -f web-deployment.yaml
           kubectl apply -f web-service.yaml
           kubectl rollout restart deployment/mlops-api-deployment deployment/mlops-web-deployment
