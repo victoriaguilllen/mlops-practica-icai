@@ -5,3 +5,5 @@ dvc==3.32.0
 mlflow
 pathspec<1
 dulwich<0.23
+matplotlib
+seaborn

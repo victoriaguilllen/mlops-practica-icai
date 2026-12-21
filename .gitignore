@@ -6,3 +6,4 @@ mlflow.db
 mlruns/
 mlartifacts/
 model.pkl
+confusion_matrix.png
