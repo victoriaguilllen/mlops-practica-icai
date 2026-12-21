@@ -57,11 +57,6 @@ jobs:
         with:
           install_components: gke-gcloud-auth-plugin
 
-      - name: Get GKE credentials
-        env:
-          CLOUDSDK_CONTAINER_USE_APPLICATION_DEFAULT_CREDENTIALS: 'true'
-        run: gcloud container clusters get-credentials ${{ vars.GKE_CLUSTER }} --zone ${{ vars.GKE_ZONE }} --project ${{ vars.GCP_PROJECT_ID }}
-
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
@@ -80,15 +75,44 @@ jobs:
       - name: Configure Docker to use GCR
         run: gcloud auth configure-docker --quiet
 
-      - name: Build and Push API image
+      - name: Build API Docker Image
         run: |
-          docker build -t gcr.io/${{ vars.GCP_PROJECT_ID }}/mlops-api:latest .
-          docker push gcr.io/${{ vars.GCP_PROJECT_ID }}/mlops-api:latest
+          IMAGE_NAME="gcr.io/${{ vars.GCP_PROJECT_ID }}/mlops-api:latest"
+          docker build -t $IMAGE_NAME .
+          echo "IMAGE_API=$IMAGE_NAME" >> $GITHUB_ENV
 
-      - name: Build and Push Web image
+      - name: Trivy Scan for API Image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_API }}
+          format: 'table'
+          exit-code: '1'
+          severity: 'CRITICAL'
+
+      - name: Push API Docker Image
+        run: docker push ${{ env.IMAGE_API }}
+
+      - name: Build Web Docker Image
         run: |
-          docker build -t gcr.io/${{ vars.GCP_PROJECT_ID }}/mlops-web:latest -f Dockerfile.web .
-          docker push gcr.io/${{ vars.GCP_PROJECT_ID }}/mlops-web:latest
+          IMAGE_NAME="gcr.io/${{ vars.GCP_PROJECT_ID }}/mlops-web:latest"
+          docker build -t $IMAGE_NAME -f Dockerfile.web .
+          echo "IMAGE_WEB=$IMAGE_NAME" >> $GITHUB_ENV
+
+      - name: Trivy Scan for Web Image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: ${{ env.IMAGE_WEB }}
+          format: 'table'
+          exit-code: '1'
+          severity: 'CRITICAL'
+
+      - name: Push Web Docker Image
+        run: docker push ${{ env.IMAGE_WEB }}
+
+      - name: Get GKE credentials
+        env:
+          CLOUDSDK_CONTAINER_USE_APPLICATION_DEFAULT_CREDENTIALS: 'true'
+        run: gcloud container clusters get-credentials ${{ vars.GKE_CLUSTER }} --zone ${{ vars.GKE_ZONE }} --project ${{ vars.GCP_PROJECT_ID }}
 
       - name: Deploy to GKE
         run: |
