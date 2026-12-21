@@ -1,7 +1,7 @@
 schema: '2.0'
 stages:
   train:
-    cmd: python train.py --n_estimators 200
+    cmd: python train.py --n_estimators 150
     deps:
     - path: data/iris_dataset.csv
       hash: md5
@@ -17,7 +17,7 @@ stages:
       size: 1992
     params:
       params.yaml:
-        train.n_estimators: 200
+        train.n_estimators: 150
     outs:
     - path: confusion_matrix.png
       hash: md5
@@ -29,5 +29,5 @@ stages:
       size: 17
     - path: model.pkl
       hash: md5
-      md5: 279daff648c7cce76b946e9ddcbf6fc8
-      size: 370049
+      md5: b394bf9f8e5dd632aea5ad38cac2483f
+      size: 281185
