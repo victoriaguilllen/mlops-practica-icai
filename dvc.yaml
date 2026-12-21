@@ -1,0 +1,15 @@
+stages:
+  train:
+    cmd: python train.py --n_estimators ${train.n_estimators}
+    deps:
+      - train.py
+      - requirements.txt
+      - data/iris_dataset.csv
+    params:
+      - train.n_estimators
+    outs:
+      - model.pkl
+      - confusion_matrix.png
+    metrics:
+      - mlflow_metrics.json:
+          cache: false

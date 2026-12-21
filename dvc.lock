@@ -1,0 +1,33 @@
+schema: '2.0'
+stages:
+  train:
+    cmd: python train.py --n_estimators 200
+    deps:
+    - path: data/iris_dataset.csv
+      hash: md5
+      md5: 4d301abed5efe50eccda350cde38e0eb
+      size: 2777
+    - path: requirements.txt
+      hash: md5
+      md5: a1ebe1501e3af6ad02c4656d2e607ff9
+      size: 110
+    - path: train.py
+      hash: md5
+      md5: 4569089a25d67fe75ad89bf3dc242bb8
+      size: 1992
+    params:
+      params.yaml:
+        train.n_estimators: 200
+    outs:
+    - path: confusion_matrix.png
+      hash: md5
+      md5: 725d2a9fadda3463d88924213144a154
+      size: 20745
+    - path: mlflow_metrics.json
+      hash: md5
+      md5: 9a0379eaa11dd7b9e9995a62a5f21656
+      size: 17
+    - path: model.pkl
+      hash: md5
+      md5: 279daff648c7cce76b946e9ddcbf6fc8
+      size: 370049
